@@ -7,6 +7,7 @@ namespace Ttpryg\ContentEngine\Infrastructure\Persistence\InMemory;
 use Ttpryg\ContentEngine\Domain\Entity\Category;
 use Ttpryg\ContentEngine\Domain\Exception\CategorySlugAlreadyExistsException;
 use Ttpryg\ContentEngine\Domain\Repository\CategoryRepositoryInterface;
+use Ttpryg\ContentEngine\Domain\ValueObject\Ulid;
 
 class InMemoryCategoryRepository implements CategoryRepositoryInterface
 {
@@ -19,8 +20,6 @@ class InMemoryCategoryRepository implements CategoryRepositoryInterface
      * @var array<string, array{content_id: int|string, category_id: int|string}>
      */
     private array $contentCategories = [];
-
-    private int $autoIncrement = 1;
 
     public function findById(int|string $id): ?Category
     {
@@ -65,12 +64,8 @@ class InMemoryCategoryRepository implements CategoryRepositoryInterface
         $id = $category->getId();
 
         if ($id === null) {
-            $id = $this->autoIncrement;
+            $id = Ulid::generate(Category::DEFAULT_ID_PREFIX);
             $category->setId($id);
-        }
-
-        if (is_numeric($id) && (int) $id >= $this->autoIncrement) {
-            $this->autoIncrement = (int) $id + 1;
         }
 
         $this->categories[$id] = $category;

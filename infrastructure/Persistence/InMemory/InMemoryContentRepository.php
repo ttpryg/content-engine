@@ -10,6 +10,7 @@ use Ttpryg\ContentEngine\Domain\Entity\Content;
 use Ttpryg\ContentEngine\Domain\Exception\ContentSlugAlreadyExistsException;
 use Ttpryg\ContentEngine\Domain\Exception\InvalidOrderByException;
 use Ttpryg\ContentEngine\Domain\Repository\ContentRepositoryInterface;
+use Ttpryg\ContentEngine\Domain\ValueObject\Ulid;
 
 class InMemoryContentRepository implements ContentRepositoryInterface
 {
@@ -17,8 +18,6 @@ class InMemoryContentRepository implements ContentRepositoryInterface
      * @var array<int|string, Content>
      */
     private array $contents = [];
-
-    private int $autoIncrement = 1;
 
     /**
      * @var array<int, string>
@@ -145,12 +144,8 @@ class InMemoryContentRepository implements ContentRepositoryInterface
         $id = $content->getId();
 
         if ($id === null) {
-            $id = $this->autoIncrement;
+            $id = Ulid::generate(Content::DEFAULT_ID_PREFIX);
             $content->setId($id);
-        }
-
-        if (is_numeric($id) && (int) $id >= $this->autoIncrement) {
-            $this->autoIncrement = (int) $id + 1;
         }
 
         $this->contents[$id] = $content;

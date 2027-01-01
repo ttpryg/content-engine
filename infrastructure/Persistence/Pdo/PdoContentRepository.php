@@ -11,6 +11,7 @@ use Ttpryg\ContentEngine\Domain\Entity\Content;
 use Ttpryg\ContentEngine\Domain\Exception\ContentSlugAlreadyExistsException;
 use Ttpryg\ContentEngine\Domain\Exception\InvalidOrderByException;
 use Ttpryg\ContentEngine\Domain\Repository\ContentRepositoryInterface;
+use Ttpryg\ContentEngine\Domain\ValueObject\Ulid;
 
 class PdoContentRepository implements ContentRepositoryInterface
 {
@@ -246,13 +247,20 @@ class PdoContentRepository implements ContentRepositoryInterface
 
     public function save(Content $content): Content
     {
+        $id = $content->getId();
+        if ($id === null) {
+            $id = Ulid::generate(Content::DEFAULT_ID_PREFIX);
+            $content->setId($id);
+        }
+
         $sql = "INSERT INTO {$this->table} 
-                (tenant_type, tenant_id, author_id, type, title, slug, summary, body, meta, status, sort_order, view_count, published_at, created_at, updated_at) 
-                VALUES (:tenant_type, :tenant_id, :author_id, :type, :title, :slug, :summary, :body, :meta, :status, :sort_order, :view_count, :published_at, :created_at, :updated_at)";
+                (id, tenant_type, tenant_id, author_id, type, title, slug, summary, body, meta, status, sort_order, view_count, published_at, created_at, updated_at) 
+                VALUES (:id, :tenant_type, :tenant_id, :author_id, :type, :title, :slug, :summary, :body, :meta, :status, :sort_order, :view_count, :published_at, :created_at, :updated_at)";
 
         $stmt = $this->pdo->prepare($sql);
         try {
             $stmt->execute([
+                'id' => $id,
                 'tenant_type' => $content->getTenantType(),
                 'tenant_id' => $content->getTenantId(),
                 'author_id' => $content->getAuthorId(),
@@ -277,12 +285,6 @@ class PdoContentRepository implements ContentRepositoryInterface
 
             throw $e;
         }
-
-        $id = $this->pdo->lastInsertId();
-        if ($id === false) {
-            throw new \RuntimeException('Failed to retrieve the inserted content ID.');
-        }
-        $content->setId($id);
 
         return $content;
     }

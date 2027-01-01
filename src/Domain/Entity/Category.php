@@ -6,18 +6,25 @@ namespace Ttpryg\ContentEngine\Domain\Entity;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use Ttpryg\ContentEngine\Domain\ValueObject\Ulid;
 
 class Category
 {
+    /** Prefix ULID bawaan untuk id category (maksimal 4 karakter). */
+    public const DEFAULT_ID_PREFIX = 'ctg_';
+
+    private int|string $id;
+
     private readonly DateTimeInterface $createdAt;
 
     public function __construct(
         private string $name,
         private string $slug,
         private string $type = 'category',
-        private int|string|null $id = null,
+        int|string|null $id = null,
         ?DateTimeInterface $createdAt = null
     ) {
+        $this->id = $id ?? Ulid::generate(self::DEFAULT_ID_PREFIX);
         $this->createdAt = $createdAt ?? new DateTimeImmutable;
     }
 
