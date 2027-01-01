@@ -240,7 +240,7 @@ class PdoContentRepositoryTest extends TestCase
         $this->assertNull($this->pdoContentRepository->findById($this->idOf($trashed)));
         $this->assertEquals(
             ['kept-post'],
-            array_map(fn (\Ttpryg\ContentEngine\Domain\Entity\Content $c): ?string => $c->getSlug(), $this->pdoContentRepository->findAll(criteria: ['type' => 'post']))
+            array_map(fn (Content $c): ?string => $c->getSlug(), $this->pdoContentRepository->findAll(criteria: ['type' => 'post']))
         );
 
         // Konten yang tersisa tetap terbaca normal

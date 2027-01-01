@@ -31,7 +31,7 @@ class ContentServiceTest extends TestCase
 
         $repo->expects($this->once())
             ->method('save')
-            ->willReturnCallback(function (Content $content): \Ttpryg\ContentEngine\Domain\Entity\Content {
+            ->willReturnCallback(function (Content $content): Content {
                 $content->setId(1);
 
                 return $content;
