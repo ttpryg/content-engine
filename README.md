@@ -23,6 +23,7 @@
 - **Published-by-Default Reads**: `getContentBySlug()` only returns `published` content. Pass `status: null` (or an explicit status) for admin previews.
 - **Security Hardening**: `ORDER BY` column whitelist (unknown columns throw `InvalidOrderByException`), pagination clamped to 1–100 rows (DoS prevention), escaped `LIKE` searches, validated table names, and parameterized PDO queries throughout.
 - **Versioned Schema Migrations**: PHP-based migrations backed by [`ttpryg/database-migrator`](https://github.com/ttpryg/database-migrator) and a `content_engine_migrations` tracker table — migrations run once, are recorded only after success, support rollback, and resume safely after failures.
+- **ULID Identifiers**: Content and category IDs are generated as ULIDs with configurable prefixes (`cnt_`, `ctg_`) — lexicographically sortable, collision‑resistant, and always 30 characters (4‑char prefix + 26‑char ULID) to fit the `VARCHAR(30)` columns. Pass your own `id` to the constructor to keep a custom value.
 - **Scalability Options**: `deferViewCounts: true` skips the per-read `UPDATE view_count` (avoids row-lock contention under heavy traffic); `ContentViewedEvent` provides the hook for async buffering (Redis / queue).
 
 ---
@@ -33,10 +34,10 @@ Run the migrations with `DatabaseMigrator` (see [Database Migrations](#-database
 
 ```sql
 CREATE TABLE IF NOT EXISTS contents (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY COMMENT 'ULID content (cnt_ + 26 char)',
     tenant_type VARCHAR(50) NULL COMMENT 'Tipe tenant (store, company, blog)',
     tenant_id VARCHAR(100) NULL COMMENT 'ID tenant',
-    author_id BIGINT UNSIGNED NULL COMMENT 'ID User (AuthUser)',
+    author_id VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NULL COMMENT 'ID User (AuthUser, ULID usr_)',
     type VARCHAR(30) NOT NULL COMMENT 'page, post, testimonial, faq',
     title VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NULL,
@@ -60,6 +61,8 @@ CREATE TABLE IF NOT EXISTS contents (
 ```
 
 > The `UNIQUE KEY uk_tenant_slug` prevents slug collisions across tenants per content type, and doubles as the composite index for `(tenant_type, tenant_id, type, slug)` lookups.
+
+The `categories` and `content_category` tables use the same ULID key columns: `id` (`ctg_` + 26 char) and the pivot's `content_id`/`category_id` are all `VARCHAR(30)`.
 
 ---
 

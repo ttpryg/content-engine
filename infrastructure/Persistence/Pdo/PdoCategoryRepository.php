@@ -10,6 +10,7 @@ use PDOException;
 use Ttpryg\ContentEngine\Domain\Entity\Category;
 use Ttpryg\ContentEngine\Domain\Exception\CategorySlugAlreadyExistsException;
 use Ttpryg\ContentEngine\Domain\Repository\CategoryRepositoryInterface;
+use Ttpryg\ContentEngine\Domain\ValueObject\Ulid;
 
 class PdoCategoryRepository implements CategoryRepositoryInterface
 {
@@ -54,11 +55,18 @@ class PdoCategoryRepository implements CategoryRepositoryInterface
 
     public function save(Category $category): Category
     {
-        $sql = "INSERT INTO {$this->table} (name, slug, type, created_at) VALUES (:name, :slug, :type, :created_at)";
+        $id = $category->getId();
+        if ($id === null) {
+            $id = Ulid::generate(Category::DEFAULT_ID_PREFIX);
+            $category->setId($id);
+        }
+
+        $sql = "INSERT INTO {$this->table} (id, name, slug, type, created_at) VALUES (:id, :name, :slug, :type, :created_at)";
         $stmt = $this->pdo->prepare($sql);
 
         try {
             $stmt->execute([
+                'id' => $id,
                 'name' => $category->getName(),
                 'slug' => $category->getSlug(),
                 'type' => $category->getType(),
@@ -72,12 +80,6 @@ class PdoCategoryRepository implements CategoryRepositoryInterface
 
             throw $e;
         }
-
-        $id = $this->pdo->lastInsertId();
-        if ($id === false) {
-            throw new \RuntimeException('Failed to retrieve the inserted category ID.');
-        }
-        $category->setId($id);
 
         return $category;
     }

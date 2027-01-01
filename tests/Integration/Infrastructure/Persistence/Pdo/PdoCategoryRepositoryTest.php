@@ -23,7 +23,7 @@ class PdoCategoryRepositoryTest extends TestCase
         // Create in-memory SQLite tables (categories + pivot many-to-many)
         $this->pdo->exec("
             CREATE TABLE categories (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id VARCHAR(30) NOT NULL PRIMARY KEY,
                 name VARCHAR(100) NOT NULL,
                 slug VARCHAR(100) NOT NULL UNIQUE,
                 type VARCHAR(30) NOT NULL DEFAULT 'category',
@@ -32,8 +32,8 @@ class PdoCategoryRepositoryTest extends TestCase
         ");
         $this->pdo->exec('
             CREATE TABLE content_category (
-                content_id INTEGER NOT NULL,
-                category_id INTEGER NOT NULL,
+                content_id VARCHAR(30) NOT NULL,
+                category_id VARCHAR(30) NOT NULL,
                 PRIMARY KEY (content_id, category_id)
             )
         ');

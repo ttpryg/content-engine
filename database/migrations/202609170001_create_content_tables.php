@@ -51,10 +51,10 @@ return new class extends Migration
     {
         if ($this->isMysql($pdo)) {
             return 'CREATE TABLE IF NOT EXISTS contents (
-                id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                id VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
                 tenant_type VARCHAR(50) NULL,
                 tenant_id VARCHAR(100) NULL,
-                author_id BIGINT UNSIGNED NULL,
+                author_id VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NULL,
                 type VARCHAR(30) NOT NULL,
                 title VARCHAR(255) NOT NULL,
                 slug VARCHAR(255) NULL,
@@ -72,10 +72,10 @@ return new class extends Migration
         }
 
         return 'CREATE TABLE IF NOT EXISTS contents (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id VARCHAR(30) NOT NULL PRIMARY KEY,
             tenant_type VARCHAR(50) NULL,
             tenant_id VARCHAR(100) NULL,
-            author_id INTEGER NULL,
+            author_id VARCHAR(30) NULL,
             type VARCHAR(30) NOT NULL,
             title VARCHAR(255) NOT NULL,
             slug VARCHAR(255) NULL,
@@ -95,8 +95,8 @@ return new class extends Migration
     private function categoriesTable(PDO $pdo): string
     {
         $idColumn = $this->isMysql($pdo)
-            ? 'id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY'
-            : 'id INTEGER PRIMARY KEY AUTOINCREMENT';
+            ? 'id VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY'
+            : 'id VARCHAR(30) NOT NULL PRIMARY KEY';
 
         $createdAtColumn = $this->isMysql($pdo)
             ? 'created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP'
@@ -124,8 +124,8 @@ return new class extends Migration
     {
         if ($this->isMysql($pdo)) {
             return 'CREATE TABLE IF NOT EXISTS content_category (
-                content_id BIGINT UNSIGNED NOT NULL,
-                category_id BIGINT UNSIGNED NOT NULL,
+                content_id VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+                category_id VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
                 PRIMARY KEY (content_id, category_id),
                 CONSTRAINT fk_content_category_content FOREIGN KEY (content_id) REFERENCES contents(id) ON DELETE CASCADE,
                 CONSTRAINT fk_content_category_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
@@ -133,8 +133,8 @@ return new class extends Migration
         }
 
         return 'CREATE TABLE IF NOT EXISTS content_category (
-            content_id INTEGER NOT NULL,
-            category_id INTEGER NOT NULL,
+            content_id VARCHAR(30) NOT NULL,
+            category_id VARCHAR(30) NOT NULL,
             PRIMARY KEY (content_id, category_id),
             FOREIGN KEY (content_id) REFERENCES contents(id) ON DELETE CASCADE,
             FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE

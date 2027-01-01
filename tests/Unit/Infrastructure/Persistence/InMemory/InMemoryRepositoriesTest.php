@@ -20,13 +20,14 @@ class InMemoryRepositoriesTest extends TestCase
         $global = $repository->save(new Content('Global', type: 'post', slug: 'global'));
         $store = $repository->save(new Content('Store', type: 'post', slug: 'store', tenantType: 'store', tenantId: '101'));
 
-        $this->assertSame(1, $global->getId());
-        $this->assertSame(2, $store->getId());
-        $this->assertSame($global, $repository->findById(1));
-        $this->assertSame($store, $repository->findById('2'));
+        $this->assertStringStartsWith('cnt_', (string) $global->getId());
+        $this->assertStringStartsWith('cnt_', (string) $store->getId());
+        $this->assertNotSame($global->getId(), $store->getId());
+        $this->assertSame($global, $repository->findById($this->idOf($global)));
+        $this->assertSame($store, $repository->findById($this->idOf($store)));
         $this->assertSame($store, $repository->findBySlug('store', 'post', tenantType: 'store', tenantId: '101'));
         $this->assertNull($repository->findBySlug('store', 'post', tenantType: 'store', tenantId: '202'));
-        $this->assertNull($repository->findById(999));
+        $this->assertNull($repository->findById('missing-content'));
     }
 
     public function test_find_by_slug_scopes_to_the_exact_tenant(): void
@@ -121,10 +122,10 @@ class InMemoryRepositoriesTest extends TestCase
         $news = $repository->save(new Category('News', 'news'));
         $repository->save(new Category('Beta', 'beta', type: 'tag'));
 
-        $this->assertSame(1, $this->idOf($technology));
-        $this->assertSame($technology, $repository->findById(1));
+        $this->assertStringStartsWith('ctg_', (string) $this->idOf($technology));
+        $this->assertSame($technology, $repository->findById($this->idOf($technology)));
         $this->assertSame($news, $repository->findBySlug('news'));
-        $this->assertNull($repository->findById(999));
+        $this->assertNull($repository->findById('missing-category'));
 
         $this->assertSame(
             ['News', 'Technology'],

@@ -25,10 +25,10 @@ class PdoContentRepositoryTest extends TestCase
         // Create in-memory SQLite table
         $this->pdo->exec("
             CREATE TABLE contents (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id VARCHAR(30) NOT NULL PRIMARY KEY,
                 tenant_type VARCHAR(50) NULL,
                 tenant_id VARCHAR(100) NULL,
-                author_id INT NULL,
+                author_id VARCHAR(30) NULL,
                 type VARCHAR(30) NOT NULL,
                 title VARCHAR(255) NOT NULL,
                 slug VARCHAR(255) NULL,

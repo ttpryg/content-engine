@@ -9,9 +9,15 @@ use DateTimeInterface;
 use Ttpryg\ContentEngine\Contracts\ContentInterface;
 use Ttpryg\ContentEngine\Domain\Enum\ContentStatus;
 use Ttpryg\ContentEngine\Domain\Exception\InvalidContentStatusException;
+use Ttpryg\ContentEngine\Domain\ValueObject\Ulid;
 
 class Content implements ContentInterface
 {
+    /** Prefix ULID bawaan untuk id content (maksimal 4 karakter). */
+    public const DEFAULT_ID_PREFIX = 'cnt_';
+
+    private int|string $id;
+
     private ContentStatus $status;
 
     private readonly DateTimeInterface $createdAt;
@@ -33,11 +39,12 @@ class Content implements ContentInterface
         private ?string $tenantType = null,
         private int|string|null $tenantId = null,
         private ?DateTimeInterface $publishedAt = null,
-        private int|string|null $id = null,
+        int|string|null $id = null,
         ?DateTimeInterface $createdAt = null,
         ?DateTimeInterface $updatedAt = null,
         private ?DateTimeInterface $deletedAt = null
     ) {
+        $this->id = $id ?? Ulid::generate(self::DEFAULT_ID_PREFIX);
         $this->status = $this->normalizeStatus($status);
         $this->createdAt = $createdAt ?? new DateTimeImmutable;
         $this->updatedAt = $updatedAt ?? new DateTimeImmutable;
