@@ -4,7 +4,7 @@
 
 ## 🌟 Key Features
 
-- **Framework Agnostic**: Compatible with any PHP 8.1+ project (Vanilla PHP, Slim, Laravel, Symfony, CodeIgniter).
+- **Framework Agnostic**: Compatible with any PHP 8.2+ project (Vanilla PHP, Slim, Laravel, Symfony, CodeIgniter).
 - **Polymorphic Multi-Tenant Scoping**:
   - `tenant_type` & `tenant_id`: Generic scoping for stores (`store`), companies (`company`), blogs (`blog`), or organizations (`findByTenant`).
   - `author_id`: Track author/user ownership from `auth-user` (`findByAuthorId`).
